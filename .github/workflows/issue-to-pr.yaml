@@ -58,7 +58,7 @@ jobs:
           URL: ${{ github.event.issue.url }}
           TITLE: ${{ github.event.issue.title }}
           BODY: ${{ github.event.issue.body }}
-          REPO_OWNER: ${{ GITHUB_REPOSITORY_OWNER }}
+          REPO_OWNER: ${{ github.event.repository.owner.login }}
           REPO_NAME: ${{ github.event.repository.name }}
         working-directory: ./src
         run: |
