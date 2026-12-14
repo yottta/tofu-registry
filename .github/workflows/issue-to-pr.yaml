@@ -60,7 +60,7 @@ jobs:
           BODY: ${{ github.event.issue.body }}
         working-directory: ./src
         run: |
-          ../.github/scripts/submit-module.sh
+          go run ./cmd/add-module -issue-body "${BODY}" -issue-number ${NUMBER} -issue-title "${TITLE}" -run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
   submit-provider-key:
     if: contains(github.event.issue.labels.*.name, 'provider-key') && contains(github.event.issue.labels.*.name, 'submission')
     runs-on: ubuntu-latest
