@@ -78,7 +78,7 @@ func main() {
 		re := regexp.MustCompile("(?P<Namespace>[a-zA-Z0-9-]+)/terraform-(?P<Target>[a-zA-Z0-9]*)-(?P<Name>[a-zA-Z0-9-]*)")
 		match := re.FindStringSubmatch(repository)
 		if match == nil {
-			return fmt.Errorf("invalid repository name: %s", repository)
+			return fmt.Errorf("Invalid repository name: %s", repository)
 		}
 
 		submitted := module.Module{
@@ -103,7 +103,7 @@ func main() {
 		for _, p := range modules {
 			if strings.EqualFold(p.RepositoryURL(), submitted.RepositoryURL()) {
 				output.Exists = true
-				return fmt.Errorf("repository already exists in the registry, %s", p.RepositoryURL())
+				return fmt.Errorf("Repository already exists in the registry: %s", p.RepositoryURL())
 			}
 		}
 

@@ -82,13 +82,6 @@ func (g Runner) Commit(message string, signOff bool) error {
 	return err
 }
 
-func (g Runner) Status() error {
-	args := []string{"status"}
-	out, err := g.run(g.ctx, args...)
-	fmt.Println(out)
-	return err
-}
-
 func (g Runner) Push(remote, branch string, setUpstream bool) error {
 	if remote == "" {
 		remote = "origin"
