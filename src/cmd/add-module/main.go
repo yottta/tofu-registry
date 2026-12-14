@@ -160,7 +160,8 @@ func main() {
 			addIssueComment(fmt.Sprintf("Failed validation: A branch already exists for this module %s", branch))
 			os.Exit(1)
 		}
-		logger.Info("Adding updated files", slog.Any("err", err), slog.Any("file", output.File))
+		_ = gitRunner.Status()
+		logger.Error("Adding updated files", slog.Any("file", output.File))
 		if err := gitRunner.Add(output.File); err != nil {
 			logger.Error("Adding updated files failed", slog.Any("err", err), slog.Any("file", output.File))
 			os.Exit(1)
@@ -173,6 +174,7 @@ func main() {
 			logger.Error("Failed commiting the changes", slog.Any("err", err), slog.Any("file", output.File), slog.Any("branch", branch))
 			os.Exit(1)
 		}
+		_ = gitRunner.Status()
 		if err := gitRunner.Push("", branch, true); err != nil {
 			logger.Error("Failed pushing the changes", slog.Any("err", err), slog.Any("file", output.File), slog.Any("branch", branch))
 			os.Exit(1)
