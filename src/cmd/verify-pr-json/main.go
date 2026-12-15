@@ -11,6 +11,7 @@ import (
 
 	"github.com/opentofu/registry-stable/internal/github"
 	"github.com/opentofu/registry-stable/internal/shell"
+	difflib "github.com/paulhankin/diff"
 )
 
 func main() {
@@ -65,7 +66,6 @@ func groupFiles(logger *slog.Logger, files []string) ([]string, []string) {
 	return moduleFiles, providerFiles
 }
 
-// diff uses `diff` and `jq` system tools to avoid adding more dependencies to the golang project.
 func diff(ctx context.Context, original, generated string) (string, error) {
 	originalJson, err := jq(ctx, original)
 	if err != nil {
@@ -75,8 +75,26 @@ func diff(ctx context.Context, original, generated string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("jq on %q failed: %w", generated, err)
 	}
-	args := []string{"-u", originalJson, generatedJson}
-	return shell.Run(ctx, "diff", args...)
+	originalLines := strings.Split(originalJson, "\n")
+	generatedLines := strings.Split(generatedJson, "\n")
+	edit := difflib.NewDiffer().Diff(difflib.NewLineSequence(originalLines), difflib.NewLineSequence(generatedLines))
+	var result strings.Builder
+	i, j := 0, 0
+	for _, e := range edit {
+		for row := 0; row < e.DI|e.DJ; row++ {
+			switch {
+			case e.DI != 0 && e.DJ != 0:
+				result.WriteString(" " + originalLines[i+row])
+			case e.DI != 0:
+				result.WriteString("-" + originalLines[i+row])
+			case e.DJ != 0:
+				result.WriteString("+" + generatedLines[j+row])
+			}
+			result.WriteString("\n")
+		}
+		i, j = i+e.DI, j+e.DJ
+	}
+	return result.String(), nil
 }
 
 func jq(ctx context.Context, inputFile string) (string, error) {

@@ -8,6 +8,7 @@ require (
 	github.com/mmcdole/gofeed v1.2.1
 	github.com/opentofu/registry-address v0.0.0-20230922120653-901b9ae4061a
 	github.com/otiai10/copy v1.14.0
+	github.com/paulhankin/diff v0.0.0-20180602084411-bff849434148
 	github.com/shurcooL/githubv4 v0.0.0-20230704064427-599ae7bbf278
 	github.com/stretchr/testify v1.8.4
 	golang.org/x/mod v0.14.0
