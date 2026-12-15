@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/opentofu/registry-stable/internal/github"
@@ -75,8 +76,19 @@ func diff(ctx context.Context, original, generated string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("jq on %q failed: %w", generated, err)
 	}
-	args := []string{"-u", originalJson, generatedJson}
-	return shell.Run(ctx, "diff", args...)
+	tempDir, err := os.MkdirTemp("", "")
+	if err != nil {
+		return "", fmt.Errorf("failed to create temp dir: %w", err)
+	}
+	originalPath := filepath.Join(tempDir, "original")
+	generatedPath := filepath.Join(tempDir, "generated")
+	if err := os.WriteFile(originalPath, []byte(originalJson), 0644); err != nil {
+		return "", fmt.Errorf("failed writing the file with the formatted original data: %w", err)
+	}
+	if err := os.WriteFile(generatedPath, []byte(generatedJson), 0644); err != nil {
+		return "", fmt.Errorf("failed writing the file with the formatted generated data: %w", err)
+	}
+	return shell.Run(ctx, "diff", "-u", originalPath, generatedPath)
 }
 
 func jq(ctx context.Context, inputFile string) (string, error) {

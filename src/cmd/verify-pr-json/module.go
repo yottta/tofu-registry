@@ -46,16 +46,14 @@ func processModules(ctx context.Context, logger *slog.Logger, ghClient github.Cl
 			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nError checking the generated file existence.\n", output.Repository))
 			continue
 		}
-		diffOutput, err := diff(ctx, filepath.Join("../", moduleFile), generatedFile)
+		diffOutput, hasChanges, err := diff(ctx, filepath.Join("../", moduleFile), generatedFile)
 		if err != nil {
-			fmt.Println(err)
 			logger.With("error", err).With("original_file", moduleFile).With("generated_file", generatedFile).Error("Failed to diff files")
 			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nFailed to diff module files", output.Repository))
 			continue
 		}
-		diffOutput = strings.TrimSpace(diffOutput)
-		if diffOutput != "" {
-			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nJSON does not match regenerated output:\n```diff\n%s\n```\n", output.Repository, diffOutput))
+		if hasChanges {
+			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nJSON does not match regenerated output:\n```diff\n%s\n```\n", output.Repository, strings.TrimSpace(diffOutput)))
 			continue
 		}
 		logger.Info(fmt.Sprintf("PASS: Module %s JSON matches regenerated output.", output.Repository))
