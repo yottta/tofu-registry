@@ -48,13 +48,11 @@ func processProviders(ctx context.Context, logger *slog.Logger, ghClient github.
 		}
 		diffOutput, err := diff(ctx, filepath.Join("../", providerFile), generatedFile)
 		if err != nil {
-			fmt.Println(err)
 			logger.With("error", err).With("original_file", providerFile).With("generated_file", generatedFile).Error("Failed to diff files")
 			outputCollector.WriteString(fmt.Sprintf("### Provider `%s`\nFailed to diff provider files", output.Repository))
 			continue
 		}
-		diffOutput = strings.TrimSpace(diffOutput)
-		if diffOutput != "" {
+		if diffOutput := strings.TrimSpace(diffOutput); diffOutput != "" {
 			outputCollector.WriteString(fmt.Sprintf("### Provider `%s`\nJSON does not match regenerated output:\n```diff\n%s\n```\n", output.Repository, diffOutput))
 			continue
 		}

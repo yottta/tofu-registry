@@ -48,13 +48,11 @@ func processModules(ctx context.Context, logger *slog.Logger, ghClient github.Cl
 		}
 		diffOutput, err := diff(ctx, filepath.Join("../", moduleFile), generatedFile)
 		if err != nil {
-			fmt.Println(err)
 			logger.With("error", err).With("original_file", moduleFile).With("generated_file", generatedFile).Error("Failed to diff files")
 			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nFailed to diff module files", output.Repository))
 			continue
 		}
-		diffOutput = strings.TrimSpace(diffOutput)
-		if diffOutput != "" {
+		if diffOutput := strings.TrimSpace(diffOutput); diffOutput != "" {
 			outputCollector.WriteString(fmt.Sprintf("### Module `%s`\nJSON does not match regenerated output:\n```diff\n%s\n```\n", output.Repository, diffOutput))
 			continue
 		}
