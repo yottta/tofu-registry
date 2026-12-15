@@ -75,7 +75,7 @@ func diff(ctx context.Context, original, generated string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("jq on %q failed: %w", generated, err)
 	}
-	args := []string{"-u", originalJson, generatedJson}
+	args := []string{"-u", "'" + originalJson + "'", "'" + generatedJson + "'"}
 	return shell.Run(ctx, "diff", args...)
 }
 
