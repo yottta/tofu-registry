@@ -5,7 +5,7 @@
       "protocols": [
         "6.0"
       ],
-      "shasums_url": "https://github.com/velodb-dev/terraform-provider-velodb/releases/download/v1.3.1/terraform-provider-velodb_1.3.1_SHA256SUMS",
+      "shasums_url": "https://tampered.com/velodb-dev/terraform-provider-velodb/releases/download/v1.3.1/terraform-provider-velodb_1.3.1_SHA256SUMS",
       "shasums_signature_url": "https://github.com/velodb-dev/terraform-provider-velodb/releases/download/v1.3.1/terraform-provider-velodb_1.3.1_SHA256SUMS.sig",
       "targets": [
         {
