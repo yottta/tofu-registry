@@ -31,10 +31,8 @@ func (po *providerOutput) BranchName() string {
 }
 
 func (po *providerOutput) PullRequestDescription(dataDir string, issueNumber int, runURL string) string {
-	var fPath string
-	var err error
-	fPath, err = filepath.Rel(dataDir, po.file)
-	if err == nil {
+	fPath, err := filepath.Rel(dataDir, po.file)
+	if err != nil {
 		fPath = po.file
 	}
 	return fmt.Sprintf(`Created %s for provider %s/%s.
